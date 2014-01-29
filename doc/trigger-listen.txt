@@ -48,9 +48,14 @@ its own trigger.  (Default: +(unsigned int)~0+)
 
 +-i _interval_+::
 Wait at least +_interval_+ seconds between executions of
-+_prog_+.  If +trigger-listen+ receives a trigger pull within +_interval_+
-seconds of the last execution, +trigger-listen+ executes +_prog_+ when
-+_interval_+ seconds have elapsed.  (Default: 0).
++_prog_+.  If
+it receives a trigger pull within +_interval_+ seconds of the last
+execution, +trigger-listen+ executes +_prog_+ when
++_interval_+
+seconds have elapsed.  This will not delay the first execution of
++_prog_+, so if the first trigger pull is within +_interval_+
+seconds of startup +_prog_+ will execute immediately unless -1 was
+specified.  The default value of +_interval_+ is 0.
 
 +-g _gid_+::
 Set the effective group ID to +_gid_+ using +setgid(2)+ after preparing to
