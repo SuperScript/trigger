@@ -1,12 +1,14 @@
 # Build trigger-pull, trigger-wait and trigger-listen from src/ into bin/.
 # Objects and generated headers go to build/; nothing is written in src/.
-# The old build is in Makefile.djb:  make -f Makefile.djb
+# The old build is in Makefile.djb:  gmake -f Makefile.djb
 #
-# Works with GNU make and BSD make.  Override on the command line, as in
-# make CC=cc; make's built-in CC and CFLAGS defeat ?= here.
+# Works with GNU make and BSD make.
 
-# As the old build's compile and load, made from src/conf-cc and src/conf-ld.
-CC = gcc
+# The compiler is CC of the command line or of the environment, else gcc,
+# which the old build's compile and load have from src/conf-cc and
+# src/conf-ld.  Not ?=, which make's built-in CC would defeat.
+CC != echo "$${CC:-gcc}"
+# The old build's flags; set CFLAGS on the command line for others.
 CFLAGS = -O2 -fomit-frame-pointer -Wimplicit -Wunused -Wcomment \
 	-Wchar-subscripts -Wuninitialized -Wshadow -Wcast-qual -Wcast-align \
 	-Wwrite-strings
@@ -114,7 +116,7 @@ build/load: build/.links
 CHOOSE = sh -c 'cd build && sh ../src/choose.sh "$$@" >$(@F).tmp && \
 	mv $(@F).tmp $(@F)' choose
 
-$(GENHDRS): build/.links build/compile build/load
+$(GENHDRS): build/.links build/compile build/load src/choose.sh
 
 build/hasflock.h: src/tryflock.c src/hasflock.h1 src/hasflock.h2
 	$(CHOOSE) cl tryflock hasflock.h1 hasflock.h2
