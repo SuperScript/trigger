@@ -6,6 +6,21 @@ DIR = ./debian/trigger
 %:
 	dh $@
 
+# The top-level Makefile builds bin/ only.  The package is built by the
+# old build, Makefile.djb, as debhelper's make, make install and make
+# clean did when it was the top-level Makefile.
+override_dh_auto_build:
+	$(MAKE) -f Makefile.djb all
+
+# The old Makefile had no test target, so dh ran no test.
+override_dh_auto_test:
+
+override_dh_auto_install:
+	$(MAKE) -f Makefile.djb install
+
+override_dh_auto_clean:
+	$(MAKE) -f Makefile.djb clean
+
 override_dh_install:
 	install -d -m 0755 $(DIR)/usr/bin
 	install -m 0755 command/* $(DIR)/usr/bin
